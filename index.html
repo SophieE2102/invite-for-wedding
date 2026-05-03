@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mark & Nicola</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at top, #f6f8f6, #e7efe7);
+  font-family: 'Cormorant Garamond', serif;
+}
+
+/* glow */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(168,191,168,0.25), rgba(255,240,245,0.12));
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  z-index: 0;
+}
+.open-bg::before { opacity: 1; }
+
+/* PETALS */
+.petal {
+  position: fixed;
+  top: -10px;
+  width: 10px;
+  height: 10px;
+  background: #f7c6d0;
+  border-radius: 50%;
+  opacity: 0.7;
+  animation: fall linear infinite;
+  z-index: 1;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+/* STAGE */
+.stage {
+  position: relative;
+  width: 380px;
+  height: 260px;
+  z-index: 3;
+}
+
+/* envelope */
+.envelope {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #8fae8f, #6f8f6f);
+  border-radius: 8px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+}
+
+/* flap */
+.flap {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #7f9f7f;
+  clip-path: polygon(0 0, 100% 0, 50% 62%);
+  transform-origin: top;
+  transition: transform 1s ease;
+}
+
+/* seal */
+.seal {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  background: radial-gradient(circle, #d4af37, #b08d2f);
+  border-radius: 50%;
+  top: 92px;
+  left: 158px;
+  z-index: 4;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+}
+
+/* letter */
+.letter {
+  position: absolute;
+  width: 88%;
+  height: 88%;
+  top: 6%;
+  left: 6%;
+  background: #fffdf9;
+  padding: 32px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(70px) scale(0.98);
+  transition: all 1.2s ease;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.12);
+}
+
+/* OPEN */
+.open .flap { transform: rotateX(180deg); }
+.open .letter { opacity: 1; transform: translateY(0) scale(1); }
+
+/* TEXT */
+.small { letter-spacing: 3px; font-size: 11px; color: #777; }
+
+.names {
+  font-family: 'Great Vibes', cursive;
+  font-size: 46px;
+  margin: 10px 0;
+  background: linear-gradient(90deg, #d4af37, #f7e7b3, #d4af37);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s infinite linear;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0%; }
+  100% { background-position: 200%; }
+}
+
+.divider {
+  width: 60px;
+  height: 1px;
+  background: #d4af37;
+  margin: 16px auto;
+}
+
+.details { font-size: 18px; color: #333; }
+.venue { margin-top: 10px; font-size: 16px; }
+.time { font-size: 15px; color: #666; }
+
+.note { margin-top: 16px; font-size: 14px; color: #666; }
+
+button {
+  border: 1px solid #d4af37;
+  background: transparent;
+  padding: 8px 18px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+/* personalise */
+.personal {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="stage">
+  <div class="envelope"></div>
+  <div class="flap"></div>
+
+  <div class="seal" onclick="openInvite()">M & N</div>
+
+  <div class="letter">
+
+    <div class="small">Wedding Invitation</div>
+
+    <div class="personal" id="guestName"></div>
+
+    <div class="names">Mark & Nicola</div>
+
+    <div class="divider"></div>
+
+    <div class="details">Hotel Curracloe</div>
+    <div class="time">3:30pm</div>
+
+    <div class="note">
+      Ceremony, reception & celebration to follow<br>
+      Formal attire requested
+    </div>
+
+    <div style="margin-top:18px;">
+      <button onclick="submitRSVP('yes')">Accept</button>
+      <button onclick="submitRSVP('no')">Decline</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/10/30/audio_3b1c2c7c9e.mp3?filename=pachelbels-canon-ambient-121065.mp3">
+</audio>
+
+<audio id="click">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8f5d7b1.mp3">
+</audio>
+
+<script>
+/* PETALS */
+for (let i = 0; i < 25; i++) {
+  let p = document.createElement("div");
+  p.className = "petal";
+  p.style.left = Math.random() * 100 + "vw";
+  p.style.animationDuration = (5 + Math.random() * 5) + "s";
+  document.body.appendChild(p);
+}
+
+/* personalise guest name */
+const params = new URLSearchParams(window.location.search);
+const guest = params.get("name");
+if (guest) {
+  document.getElementById("guestName").innerText = "Dear " + guest + ",";
+}
+
+function openInvite() {
+  document.getElementById("click").play();
+  document.getElementById("music").play();
+
+  document.querySelector(".seal").style.display = "none";
+  document.body.classList.add("open-bg");
+  document.querySelector(".stage").classList.add("open");
+}
+
+/* RSVP (basic hook for Google Sheets later) */
+function submitRSVP პასუხ(type) {
+  alert("RSVP: " + type + " (connect to Google Sheets next step)");
+}
+</script>
+
+</body>
+</html>
